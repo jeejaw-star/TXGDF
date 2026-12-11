@@ -1,7 +1,9 @@
 from pprint import pprint
+
 __TXGDF_CODE__ = """
 $this is a test program
 [rooms]
+inventory:this is the inventory:None
 start:This is the start:exit1
 room:This is a room:exit2
 [exits]
@@ -13,11 +15,9 @@ block:This is a block:room:0
 cat:x:x:x:x:start"""
 import compilers.TXGDF_Dict
 __TXGDF_CODE__=compilers.TXGDF_Dict.parse(__TXGDF_CODE__)
-
 program = __TXGDF_CODE__
 pprint(program)
 player_health=100
-player_inventory=[]
 player_room=program["[rooms]"]["start"]
 while True:
     print("{}".format(player_room["desc"]))
@@ -34,3 +34,18 @@ while True:
         if cmd == e:
             player_room_name = program["[exits]"][e]["exit"]
             player_room=program["[rooms]"][player_room_name]
+    if cmd.startswith("get"):
+        item = cmd.split(" ")[1]
+        for objec in program["[objects]"]:
+             objec_name=next(iter(program["[objects]"][objec].keys()))
+             if item == objec and program["[rooms]"][program["[objects]"][objec]["loc"]]==player_room:
+                  program["[objects]"][objec]["loc"]="inventory"
+    if cmd == "inventory":
+         inventory = []
+         for objec in program["[objects]"]:
+              if program["[objects]"][objec]["loc"] == "inventory":
+                inventory.append(program["[objects]"][objec])
+         print(inventory)
+
+    if cmd == "debug":
+        pprint(program)

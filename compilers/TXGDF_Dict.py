@@ -1,15 +1,11 @@
-class HeaderError(Exception):
-    pass
-
-class DataItemError(Exception):
-    pass
-
+import utils
+headerError = utils.Error(None, None)
 def parse(TXGDF_code):
     data = TXGDF_code.splitlines()
     heading = None
     parsed = {}
     currdata = {}
-
+    ln=1
     for line in data:
         line = line.strip()
         if not line:
@@ -20,13 +16,17 @@ def parse(TXGDF_code):
                 parsed[heading] = currdata
                 currdata = {}
             if line not in ["[rooms]", "[objects]", "[exits]", "[entities]"]:
-                raise HeaderError(f"{line} not a valid header")
+                headerError.line = ln
+                headerError.msg = f"{line} not a valid header"
+                utils.error(headerError)
             heading = line
         elif line.startswith("$"):
             continue
         else:
             if heading is None:
-                raise HeaderError("Must have a heading")
+                headerError.line = ln
+                headerError.msg = "Must have a header"
+                utils.error(headerError)
             
             p = line.split(":")
             try:
@@ -54,8 +54,10 @@ def parse(TXGDF_code):
                         "loc":p[5]
                     }
             except IndexError:
-                raise DataItemError(f"Not enough arguments for item of type {heading}")
-
+                headerError.line=ln
+                headerError.msg = f"Not enough arguments for item of type {heading}"
+                utils.error(headerError)
+        ln+=1
     if heading:
         parsed[heading] = currdata
 
