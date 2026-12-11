@@ -5,8 +5,9 @@ def parse(TXGDF_code):
     heading = None
     parsed = {}
     currdata = {}
-    ln=1
+    ln=0
     for line in data:
+        ln+=1
         line = line.strip()
         if not line:
             continue
@@ -57,7 +58,7 @@ def parse(TXGDF_code):
                 headerError.line=ln
                 headerError.msg = f"Not enough arguments for item of type {heading}"
                 utils.error(headerError)
-        ln+=1
+        
     if heading:
         parsed[heading] = currdata
 
