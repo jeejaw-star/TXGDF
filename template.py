@@ -30,10 +30,14 @@ while True:
     for exit in player_room["exits"]:
          print(f"You can go {exit}")
     cmd=input(">>>")
+    moved = False
     for e in player_room["exits"]:
+        
         if cmd == e:
             player_room_name = program["[exits]"][e]["exit"]
             player_room=program["[rooms]"][player_room_name]
+            moved=True
+    
     if cmd.startswith("get"):
         item_valid=False
         item = cmd.split(" ")[1]
@@ -50,6 +54,8 @@ while True:
               if program["[objects]"][objec]["loc"] == "inventory":
                 inventory.append(program["[objects]"][objec])
          print(inventory)
+    elif moved:
+        pass
     elif cmd == "quit":
         sys.exit()
     elif cmd == "debug":
