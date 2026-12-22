@@ -3,7 +3,6 @@ import sys
 __TXGDF_CODE__ = """
 $this is a test program
 [rooms]
-inventory:this is the inventory:None
 start:This is the start:exit1
 room:This is a room:exit2
 [exits]
@@ -38,17 +37,32 @@ while True:
             player_room=program["[rooms]"][player_room_name]
             moved=True
     
-    if cmd.startswith("get"):
-        item_valid=False
-        item = cmd.split(" ")[1]
-        for objec in program["[objects]"]:
-             objec_name=next(iter(program["[objects]"][objec].keys()))
-             if item == objec and program["[rooms]"][program["[objects]"][objec]["loc"]]==player_room:
-                  program["[objects]"][objec]["loc"]="inventory"
-                  item_valid=True
-        if not item_valid:
-            print(f"{item} not a valid item")
-    if cmd == "drop" or cmd.startswith("drop "):
+    if cmd == "get" or cmd.startswith("get "):
+        parts = cmd.split(maxsplit=1)
+        if len(parts) < 2:
+            print("Usage: get <item>")
+        else:
+            item = parts[1]
+            obj = program["[objects]"].get(item)
+            room_name = next(
+                (
+                    name
+                    for name, room in program["[rooms]"].items()
+                    if room is player_room
+                ),
+                None,
+            )
+
+            if obj is None:
+                print(f"There is no item named {item}.")
+            elif room_name is None:
+                print("Can't determine the current room.")
+            elif obj["loc"] != room_name:
+                print(f"{item} isn't here.")
+            else:
+                obj["loc"] = "inventory"
+                print(f"You picked up {item}.")
+    elif cmd == "drop" or cmd.startswith("drop "):
         parts = cmd.split(maxsplit=1)
         if len(parts) < 2:
             print("Usage: drop <item>")

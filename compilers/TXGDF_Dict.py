@@ -1,7 +1,9 @@
 import utils
 headerError = utils.Error(None, None)
 def parse(TXGDF_code):
+
     data = TXGDF_code.splitlines()
+
     heading = None
     parsed = {}
     currdata = {}
@@ -32,6 +34,10 @@ def parse(TXGDF_code):
             p = line.split(":")
             try:
                 if heading == "[rooms]":
+                    if p[0] == 'inventory':
+                        headerError.line = ln
+                        headerError.msg = "'inventory' room name reserved"
+                        utils.error(headerError)
                     currdata[p[0]] = {
                         "desc": p[1],
                         "exits": p[2].split(",") if p[2] else []
@@ -61,6 +67,9 @@ def parse(TXGDF_code):
         
     if heading:
         parsed[heading] = currdata
-
+    parsed["[rooms]"] = {
+        "inventory": {"desc": "Inventory", "exits": []},
+        **parsed.get("[rooms]", {}),
+    }
     return parsed
 
