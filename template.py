@@ -11,7 +11,7 @@ exit2:start
 [objects]
 block:This is a block:room:0
 [entities]
-cat:x:x:x:x:start"""
+cat:this is a cat:x:x:x:start"""
 import compilers.TXGDF_Dict
 __TXGDF_CODE__=compilers.TXGDF_Dict.parse(__TXGDF_CODE__)
 program = __TXGDF_CODE__
@@ -82,6 +82,30 @@ while True:
                     print("Can't determine the current room")
                 else:
                     obj["loc"] = room_name
+    elif cmd.startswith("look"):
+        parts = cmd.split(maxsplit=1)
+        if len(parts) == 1:
+            print("Usage: look <item>")
+        else:
+            thing = parts[1]
+            matches = [
+                program[section][thing]
+                for section in ("[objects]", "[entities]")
+                if thing in program[section]
+            ]
+
+            if not matches:
+                print(f"There is no object or entity named {thing}.")
+            elif len(matches) > 1:
+                print(f"{thing} is ambiguous: an object and an entity share that name.")
+            else:
+                target = matches[0]
+                room = program["[rooms]"].get(target["loc"])
+
+                if room is not player_room:
+                    print(f"You don't see {thing} here.")
+                else:
+                    print(target["desc"])
     elif cmd == "inventory":
          inventory = []
          for objec in program["[objects]"]:
