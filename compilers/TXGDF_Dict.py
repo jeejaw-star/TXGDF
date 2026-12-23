@@ -1,5 +1,5 @@
 import utils
-headerError = utils.Error(None, None)
+generalError = utils.Error(None, None)
 def parse(TXGDF_code):
 
     data = TXGDF_code.splitlines()
@@ -19,25 +19,37 @@ def parse(TXGDF_code):
                 parsed[heading] = currdata
                 currdata = {}
             if line not in ["[rooms]", "[objects]", "[exits]", "[entities]"]:
-                headerError.line = ln
-                headerError.msg = f"{line} not a valid header"
-                utils.error(headerError)
+                generalError.config(ln, f"{line} not a valid header")
+                utils.error(generalError)
             heading = line
         elif line.startswith("$"):
             continue
         else:
             if heading is None:
-                headerError.line = ln
-                headerError.msg = "Must have a header"
-                utils.error(headerError)
+                generalError.config(ln, "Must have a header")
+                utils.error(generalError)
             
             p = line.split(":")
             try:
                 if heading == "[rooms]":
                     if p[0] == 'inventory':
-                        headerError.line = ln
-                        headerError.msg = "'inventory' room name reserved"
-                        utils.error(headerError)
+                        generalError.config(ln, "'inventory' room name reserved")
+                        utils.error(generalError)
+                    elif p[0] == "get":
+                        generalError.config(ln, "'get' name reserved")
+                        utils.error(generalError)
+                    elif p[0] == "quit":
+                        generalError.config(ln, "'quit' name reserved")
+                        utils.error(generalError)
+                    elif p[0] == "drop":
+                        generalError.config(ln, "'drop' name reserved")
+                        utils.error(generalError)
+                    elif p[0] == "debug":
+                        generalError.config(ln, "'debug' name reserved")
+                        utils.error(generalError)
+                    elif p[0] == "look":
+                        generalError.config(ln, "'look' name reserved")
+                        utils.error(generalError)
                     currdata[p[0]] = {
                         "desc": p[1],
                         "exits": p[2].split(",") if p[2] else []
@@ -49,6 +61,24 @@ def parse(TXGDF_code):
                         "damage": p[3]
                     }
                 elif heading == "[exits]":
+                    if p[0] == 'inventory':
+                        generalError.config(ln, "'inventory' room name reserved")
+                        utils.error(generalError)
+                    elif p[0] == "get":
+                        generalError.config(ln, "'get' name reserved")
+                        utils.error(generalError)
+                    elif p[0] == "quit":
+                        generalError.config(ln, "'quit' name reserved")
+                        utils.error(generalError)
+                    elif p[0] == "drop":
+                        generalError.config(ln, "'drop' name reserved")
+                        utils.error(generalError)
+                    elif p[0] == "debug":
+                        generalError.config(ln, "'debug' name reserved")
+                        utils.error(generalError)
+                    elif p[0] == "look":
+                        generalError.config(ln, "'look' name reserved")
+                        utils.error(generalError)
                     currdata[p[0]] = {
                         "exit": p[1]
                     }
@@ -61,9 +91,8 @@ def parse(TXGDF_code):
                         "loc":p[5]
                     }
             except IndexError:
-                headerError.line=ln
-                headerError.msg = f"Not enough arguments for item of type {heading}"
-                utils.error(headerError)
+                generalError.config(ln, f"Not enough arguments for item of type {heading}")
+                utils.error(generalError)
         
     if heading:
         parsed[heading] = currdata

@@ -1,5 +1,6 @@
 from pprint import pprint
-import sys
+import sys, signal
+signal.signal(signal.SIGINT, signal.SIG_IGN)
 __TXGDF_CODE__ = """
 $this is a test program
 [rooms]
@@ -28,7 +29,11 @@ while True:
             print(f"{entity} is here.\n")
     for exit in player_room["exits"]:
          print(f"You can go {exit}")
-    cmd=input(">>>")
+    try:
+        cmd = input(">>>")
+    except EOFError:
+        print("\nExiting.")
+        break
     moved = False
     for e in player_room["exits"]:
         
@@ -82,7 +87,7 @@ while True:
                     print("Can't determine the current room")
                 else:
                     obj["loc"] = room_name
-    elif cmd.startswith("look"):
+    elif cmd.startswith("look ") or cmd == "look":
         parts = cmd.split(maxsplit=1)
         if len(parts) == 1:
             print("Usage: look <item>")
