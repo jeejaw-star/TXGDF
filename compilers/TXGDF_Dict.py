@@ -58,7 +58,7 @@ def parse(TXGDF_code):
                     currdata[p[0]] = {
                         "desc": p[1],
                         "loc": p[2],
-                        "damage": p[3]
+                        "damage": int(p[3])
                     }
                 elif heading == "[exits]":
                     if p[0] == 'inventory':
@@ -85,8 +85,8 @@ def parse(TXGDF_code):
                 elif heading == "[entities]":
                     currdata[p[0]] = {
                         "desc": p[1],
-                        "damage": p[2],
-                        "hp": p[3],
+                        "damage": int(p[2]),
+                        "hp": int(p[3]),
                         "AI": p[4],
                         "loc":p[5]
                     }
